@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: # Позволяет запустить сборку вручную кнопкой
+  workflow_dispatch:
 
 jobs:
   build:
@@ -21,16 +21,17 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
-
-    - name: Generate Gradle Wrapper (if missing)
+    - name: Force Install Gradle 8.2 Wrapper
       run: |
-        if [ ! -f gradlew ]; then
-          echo "gradlew not found, generating it..."
-          gradle wrapper --gradle-version 8.2
-        fi
+        echo "Скачиваем гарантированно совместимый Gradle 8.2..."
+        curl -sL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o gradle.zip
+        unzip -q gradle.zip
+        cp gradle-8.2/gradlew .
+        cp gradle-8.2/gradlew.bat .
+        cp -r gradle-8.2/gradle .
+        rm -rf gradle-8.2 gradle.zip
         chmod +x gradlew
+        echo "Готово. Версия зафиксирована."
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug --no-daemon
