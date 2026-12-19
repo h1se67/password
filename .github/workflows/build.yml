@@ -1,4 +1,4 @@
-name: Build Android APK
+ name: Build Android APK
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
 
     steps:
     - name: Checkout code
@@ -21,17 +19,13 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Force Install Gradle 8.2 Wrapper
-      run: |
-        echo "Скачиваем гарантированно совместимый Gradle 8.2..."
-        curl -sL https://services.gradle.org/distributions/gradle-8.2-bin.zip -o gradle.zip
-        unzip -q gradle.zip
-        cp gradle-8.2/gradlew .
-        cp gradle-8.2/gradlew.bat .
-        cp -r gradle-8.2/gradle .
-        rm -rf gradle-8.2 gradle.zip
-        chmod +x gradlew
-        echo "Готово. Версия зафиксирована."
+    - name: Setup Gradle 8.2
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-version: 8.2
+
+    - name: Generate Wrapper
+      run: gradle wrapper --gradle-version 8.2
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug --no-daemon
