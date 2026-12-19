@@ -3,11 +3,14 @@ name: Build Android APK
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: # Позволяет запустить сборку вручную
+  workflow_dispatch: # Позволяет запустить сборку вручную кнопкой
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Указываем путь к уже предустановленному SDK на раннере GitHub
+      ANDROID_HOME: /usr/local/lib/android/sdk
 
     steps:
     - name: Checkout code
@@ -19,14 +22,12 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
-
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      # --no-daemon предотвращает проблемы с памятью на GitHub-раннерах
+      run: ./gradlew assembleDebug --no-daemon
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
